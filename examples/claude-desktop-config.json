@@ -1,0 +1,32 @@
+{
+  "_comment": "Add the 'gatekeeper' block to your Claude Desktop config.",
+  "_location": "~/Library/Application Support/Claude/claude_desktop_config.json",
+  "_docs": "https://modelcontextprotocol.io/quickstart/user",
+
+  "mcpServers": {
+    "gatekeeper": {
+      "_comment": "Each user sets their own GK_TOKEN so Claude sees only their permitted docs.",
+      "command": "bun",
+      "args": ["run", "/path/to/gatekeeper/src/cli.ts"],
+      "env": {
+        "GK_KB_PATH": "/path/to/your/docs",
+        "GK_ROLES_PATH": "/path/to/your/roles.yaml",
+        "GK_OPA_URL": "http://localhost:8181",
+        "GK_PORT": "3000",
+        "GK_TOKEN": "<paste your JWT here>"
+      }
+    }
+  },
+
+  "_alternatives": {
+    "_comment": "Alternatively, point Claude Desktop at the already-running gatekeeper HTTP server.",
+    "mcpServers": {
+      "gatekeeper-remote": {
+        "url": "http://localhost:3000/mcp",
+        "headers": {
+          "Authorization": "Bearer <paste your JWT here>"
+        }
+      }
+    }
+  }
+}

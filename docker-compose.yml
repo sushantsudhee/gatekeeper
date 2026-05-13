@@ -1,0 +1,75 @@
+services:
+
+  # ── OPA policy engine ──────────────────────────────────────────────────────
+  opa:
+    image: openpolicyagent/opa:latest-static
+    command: ["run", "--server", "--addr", "0.0.0.0:8181", "--log-level", "error", "/policies/gatekeeper.rego"]
+    volumes:
+      - ./policies:/policies:ro
+    ports:
+      - "8181:8181"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8181/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ── Gatekeeper MCP server ──────────────────────────────────────────────────
+  gatekeeper:
+    build: .
+    command: ["bun", "run", "src/cli.ts"]
+    environment:
+      GK_KB_PATH: /kb
+      GK_ROLES_PATH: /config/roles.yaml
+      GK_OPA_URL: http://opa:8181
+      GK_PORT: "3000"
+      GK_AUDIT_LOG: /audit/audit.jsonl
+    volumes:
+      - ${KB_PATH:-./docs}:/kb:ro
+      - ${ROLES_PATH:-./roles.yaml}:/config/roles.yaml:ro
+      - audit-data:/audit
+    ports:
+      - "3000:3000"
+    depends_on:
+      opa:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ── Librarian agent (chat UI + API) ───────────────────────────────────────
+  librarian:
+    build: .
+    command: ["bun", "run", "src/librarian/index.ts"]
+    environment:
+      GK_URL: http://gatekeeper:3000
+      GK_LIBRARIAN_PORT: "3001"
+      GK_BACKEND: ${GK_BACKEND:-claude}          # set to "ollama" for local LLM
+      GK_MODEL: ${GK_MODEL:-}
+      GK_OLLAMA_URL: ${GK_OLLAMA_URL:-http://ollama:11434}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "3001:3001"
+    depends_on:
+      gatekeeper:
+        condition: service_healthy
+
+  # ── Ollama (optional local LLM — only starts when profile=local) ───────────
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["local"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:11434/api/tags"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  audit-data:
+  ollama-data:

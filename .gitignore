@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+bun.lock
+bun.lockb
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Secrets / credentials — DO NOT COMMIT
+.env
+.env.local
+.env.*.local
+scripts/test-keys.json
+scripts/test-tokens.json
+
+# Wizard metadata (per-machine UI state — colors etc)
+.gatekeeper-setup.json
+docs/.gatekeeper-setup.json
+
+# Audit logs
+audit.jsonl
+*.audit.jsonl
+.gatekeeper/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Docker
+.docker/
+
+# gstack workspace (local agent tool, not part of the project)
+.gstack/

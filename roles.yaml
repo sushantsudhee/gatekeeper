@@ -1,0 +1,40 @@
+identity:
+  provider: local-test          # swap to google | auth0 | okta for production
+  jwks_uri: http://localhost:4456/.well-known/jwks.json
+  audience: https://gatekeeper.local
+  identity_claim: email         # which JWT claim is the canonical identity
+
+roles:
+  - name: engineering
+    match:
+      claim: email
+      pattern: "*@eng.company.com"
+    allow:
+      paths: ["engineering/**"]
+      tags: ["technical"]
+    deny:
+      tags: ["mnpi", "confidential"]
+
+  - name: sales
+    match:
+      claim: email
+      pattern: "*@sales.company.com"
+    allow:
+      paths: ["sales/**"]
+      tags: ["external"]
+    deny:
+      tags: ["mnpi"]
+
+  - name: contractor
+    match:
+      claim: email
+      pattern: "*@contractors.company.com"
+    allow:
+      paths: ["onboarding/**"]
+    deny:
+      tags: []
+
+rate_limits:
+  default:
+    requests_per_minute: 60
+    burst: 10
