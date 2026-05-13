@@ -44,7 +44,7 @@ drop in a roles.yaml, and you're done.
    interface regardless of whether the KB is a local folder, pgvector, ChromaDB, or SQLite.
    Write the policy once; plug in different KBs.
 
-4. **`gatekeeper simulate`** — `gatekeeper simulate --identity sushant@moloco.com "tell me about Q4"` dry-runs the policy and prints: "Would return: 3 files from sales/** | Blocked: 2 files (tag: mnpi)." The single most useful debugging command. Clawvisor has this in their web dashboard only; Gatekeeper ships it as a CLI command from day one.
+4. **`gatekeeper simulate`** — `gatekeeper simulate --identity alice@company.com "tell me about Q4"` dry-runs the policy and prints: "Would return: 3 files from sales/** | Blocked: 2 files (tag: mnpi)." The single most useful debugging command. Clawvisor has this in their web dashboard only; Gatekeeper ships it as a CLI command from day one.
 
 5. **Policy as code in git** — Clawvisor stores restrictions in a database (visible only in the dashboard). Gatekeeper's policies live in `roles.yaml`, committed to the repo, version-controlled, reviewable via PR. Your access policy is as auditable as your application code.
 

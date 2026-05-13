@@ -7,7 +7,7 @@ export interface AccessLevel {
   id: string;
   name: string;
   color: string;
-  members: string[];     // ["*@eng.moloco.com", "alice@co.io", "engineering-group"]
+  members: string[];     // ["*@eng.company.com", "alice@contractors.io", "engineering-group"]
   allowPaths: string[];  // glob patterns
   allowTags: string[];
   denyTags: string[];
@@ -15,7 +15,7 @@ export interface AccessLevel {
 
 export interface IdpConfig {
   provider: "okta" | "google" | "test";
-  domain?: string;       // moloco.okta.com  or  moloco.com
+  domain?: string;       // yourcompany.okta.com  or  yourcompany.com
   clientId?: string;     // Okta app client ID
   jwksUri: string;
   issuer?: string;
